@@ -7,6 +7,7 @@
   const key = 'excel_measurement_consent_v1';
   const tagId = 'GTM-KHCPJ3C6';
   const quoteDestination = 'AW-18623537365/rl0rCO3V4skdENXBsrBF';
+  const callDestination = 'AW-18623537365/R-ZoCKGDyswdENXBsrBF';
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};
   const denied = {ad_storage:'denied',analytics_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'};
@@ -25,6 +26,8 @@
       script.async=true;script.src='https://www.googletagmanager.com/gtm.js?id='+tagId;
       document.head.appendChild(script);
     }
+    // Official website call conversion snippet. Google forwards eligible ad visitors to the original business number.
+    gtag('config',callDestination,{phone_conversion_number:'(586) 350-3638'});
   }
   if(choice==='allow') startTag();
   window.excelRequestSuccess = function (options) {
