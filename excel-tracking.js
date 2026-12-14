@@ -9,6 +9,7 @@
   const quoteDestination = 'AW-18623537365/rl0rCO3V4skdENXBsrBF';
   const callDestination = 'AW-18623537365/R-ZoCKGDyswdENXBsrBF';
   const textDestination = 'AW-18623537365/7YX-CK6lyswdENXBsrBF';
+  const analyticsDestination = 'G-22EN81L1ME';
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};
   const denied = {ad_storage:'denied',analytics_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'};
@@ -43,9 +44,10 @@
     // No contact information is included. This is the existing Request quote action.
     const id = typeof crypto.randomUUID==='function' ? crypto.randomUUID() : Date.now()+'-'+Math.random().toString(36).slice(2);
     gtag('event','conversion',{send_to:quoteDestination,value:1.0,currency:'USD',transaction_id:id});
+    gtag('event','generate_lead',{send_to:analyticsDestination});
   };
   function trackIntent(eventName) {
-    if (live && choice==='allow') window.dataLayer.push({event:eventName});
+    if (live && choice==='allow') {window.dataLayer.push({event:eventName});gtag('event',eventName,{send_to:analyticsDestination});}
   }
   document.addEventListener('click',function(e){
     const link=e.target.closest && e.target.closest('a[href]');
@@ -64,7 +66,7 @@
     document.head.appendChild(style);
     const panel=document.createElement('section');
     panel.id='excel-consent';panel.setAttribute('role','region');panel.setAttribute('aria-label','Cookie preferences');
-    const caption=document.createElement('p');caption.textContent='We use optional advertising measurement to understand which ads generate service requests. You can accept or decline; the site and service form work either way.';
+    const caption=document.createElement('p');caption.textContent='We use optional website analytics and advertising measurement to understand how visitors use our website and which ads generate service requests. You can accept or decline; the site and service form work either way.';
     const accept=document.createElement('button');accept.type='button';accept.textContent='Allow measurement';
     const decline=document.createElement('button');decline.type='button';decline.textContent='Decline optional cookies';decline.style.margin='6px';
     const policy=document.createElement('a');policy.href='/service-request.html#privacy';policy.textContent='Privacy notice';
