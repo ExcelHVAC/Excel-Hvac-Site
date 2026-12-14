@@ -8,6 +8,7 @@
   const tagId = 'GTM-KHCPJ3C6';
   const quoteDestination = 'AW-18623537365/rl0rCO3V4skdENXBsrBF';
   const callDestination = 'AW-18623537365/R-ZoCKGDyswdENXBsrBF';
+  const textDestination = 'AW-18623537365/7YX-CK6lyswdENXBsrBF';
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};
   const denied = {ad_storage:'denied',analytics_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'};
@@ -51,7 +52,11 @@
     if(!link) return;
     const href=link.getAttribute('href')||'';
     if(href.startsWith('tel:')) trackIntent('excel_phone_click');
-    if(href.startsWith('sms:')) trackIntent('excel_text_click');
+    if(href.startsWith('sms:')) {
+      trackIntent('excel_text_click');
+      // Intent only: this secondary action never implies a sent SMS.
+      if(live && choice==='allow'){startTag();gtag('event','conversion',{send_to:textDestination});}
+    }
   });
   function ready(){
     const style=document.createElement('style');
