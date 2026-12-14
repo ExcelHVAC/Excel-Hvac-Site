@@ -18,8 +18,8 @@ label{display:block;margin:13px 0 5px;font-weight:650}input,select,textarea{widt
 <header><a href="/" class="brand">EXCEL <span>HVAC/R</span></a><a href="tel:+15863503638">Call (586) 350-3638</a></header>
 <main>
 <p class="eyebrow">Warren, Michigan · Licensed HVAC/R · #7119545</p>
-<h1>Request service.</h1>
-<p class="sub">Tell Ashur what you need help with. For urgent no-heat calls or rising cooler and freezer temperatures, call directly.</p>
+<h1 id="service-title">Request service.</h1>
+<p class="sub" id="service-intro">Tell Ashur what you need help with. For urgent no-heat calls or rising cooler and freezer temperatures, call directly.</p>
 <div class="layout">
 <section class="panel"><h2>Work directly with Ashur</h2><p>Residential heating and cooling, commercial HVAC, walk-in coolers and freezers.</p><a class="action" href="tel:+15863503638">Call Ashur</a><p><a href="/#contact">Prefer texting? Prepare a text message on our homepage.</a></p><p class="note">Submitting this form requests a callback. It does not confirm a booking or guarantee arrival time.</p></section>
 <section class="panel"><h2>Service request</h2>
@@ -28,12 +28,12 @@ label{display:block;margin:13px 0 5px;font-weight:650}input,select,textarea{widt
 <input type="hidden" name="form-name" value="service-request">
 <p hidden><label>Leave this blank <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 <label for="name">Full name</label><input id="name" name="name" required autocomplete="name" maxlength="80">
-<label for="phone">Phone number</label><input id="phone" name="phone" type="tel" autocomplete="tel" required maxlength="30" pattern="[0-9+().\s-]{7,30}">
+<label for="phone">Phone number</label><input id="phone" name="phone" type="tel" autocomplete="tel" required maxlength="30" inputmode="tel">
 <label for="city">Service location (city or ZIP)</label><input id="city" name="city" autocomplete="address-level2" required maxlength="80">
 <label for="service">Service needed</label><select name="service" id="service" required><option value="">Select a service</option><option>Residential HVAC</option><option>Commercial HVAC</option><option>Commercial refrigeration</option><option>Other</option></select>
 <label for="issue">What is happening?</label><textarea name="issue" id="issue" required maxlength="1000" rows="4"></textarea>
 <p class="note">By submitting, you are asking Excel HVAC/R to contact you about your request. Do not include payment or other sensitive information. See our <a href="#privacy">privacy notice</a>.</p>
-<button class="btn" type="submit">Submit service request</button>
+<button class="btn" type="submit" disabled>Submit service request</button>
 <p id="status" role="status" aria-live="polite" class="status"></p>
 <noscript><p>JavaScript is needed for on-page confirmation; you can call (586) 350-3638 instead.</p></noscript>
 </form>
@@ -41,7 +41,7 @@ label{display:block;margin:13px 0 5px;font-weight:650}input,select,textarea{widt
 <section id="privacy" class="panel space"><h2>Privacy notice</h2>
 <p><strong>Information you provide:</strong> Excel HVAC/R collects contact and service details you enter in this form to respond to your inquiry, arrange service and communicate with you. Please avoid sharing sensitive information.</p>
 <p><strong>Service providers:</strong> The site is hosted by Netlify, which processes and stores submitted forms; new submissions can be delivered to our business email. We use these services to receive and respond to requests. Our hosting provider may process technical request information such as IP addresses and browser information.</p>
-<p><strong>Optional measurement:</strong> With your permission, Google Ads measurement cookies and tags may record website visits, ad interactions and successful service requests to measure advertising performance. Advertising conversion events do not include your name, phone number or service description. You can decline optional measurement or change your preference using the cookie settings control.</p>
+<p><strong>Optional measurement:</strong> With your permission, Google Ads measurement cookies and tags may record website visits, ad interactions and successful service requests to measure advertising performance. Service-request advertising events do not include the name, callback number or service description you submit. Google may display a temporary forwarding number to eligible ad visitors and measure call-related details, such as the time and duration of the call. You can decline optional measurement or change your preference using the cookie settings control.</p>
 <p><strong>Contact:</strong> For questions about your information, contact <a href="mailto:excelhvacmi@gmail.com">excelhvacmi@gmail.com</a> or call <a href="tel:+15863503638">(586) 350-3638</a>.</p></section>
 </main>
 <footer class="footer"><div class="foot"><a href="/">Return to homepage</a> · <a href="#privacy">Privacy notice</a> · <button type="button" data-excel-cookie-settings>Cookie settings</button><p>© 2026 Excel HVAC/R</p></div></footer>
@@ -49,13 +49,22 @@ label{display:block;margin:13px 0 5px;font-weight:650}input,select,textarea{widt
 (function(){
 const production=['excelhvacmi.com','www.excelhvacmi.com'].includes(location.hostname);
 const f=document.getElementById('service-request'), btn=f.querySelector('button[type=submit]'), status=document.getElementById('status');
-let busy=false, completed=false;
+let busy=false, completed=false;btn.disabled=false;
 if(!production) document.getElementById('preview-note').classList.remove('hidden');
 const serviceMap={residential:'Residential HVAC',commercial:'Commercial HVAC',refrigeration:'Commercial refrigeration'};
-const selected=serviceMap[new URLSearchParams(location.search).get('service')]; if(selected) f.elements.service.value=selected;
+const serviceKey=new URLSearchParams(location.search).get('service');
+const selected=serviceMap[serviceKey];
+const variants={
+ residential:['Home heating & cooling service','For furnace trouble, no heat, air conditioning problems or replacement quotes in the Warren area, tell Ashur what your home needs.'],
+ commercial:['Commercial HVAC service','For rooftop units, commercial heating or cooling problems, or replacement requests, tell Ashur about your business equipment.'],
+ refrigeration:['Commercial refrigeration service','For walk-in coolers, freezers and temperature problems at your business, provide the equipment and current issue. If temperature is rising, call now.']
+};
+if(selected){f.elements.service.value=selected;document.getElementById('service-title').textContent=variants[serviceKey][0];document.getElementById('service-intro').textContent=variants[serviceKey][1];document.title=variants[serviceKey][0]+' | Excel HVAC/R';}
 f.addEventListener('submit',async function(e){
  e.preventDefault(); if(busy||completed||!f.reportValidity()) return;
  if(f.elements['bot-field'].value) return;
+ const digits=f.elements.phone.value.replace(/\D/g,'');
+ if(digits.length<7||digits.length>15){status.textContent='Please enter a valid callback phone number.';status.classList.add('error');return;}
  if(!f.elements.name.value.trim()||!f.elements.city.value.trim()||!f.elements.issue.value.trim()){status.textContent='Please complete all required fields.';status.classList.add('error');return;}
  busy=true;btn.disabled=true;status.classList.remove('error');status.textContent='Preparing your request…';
  try{
