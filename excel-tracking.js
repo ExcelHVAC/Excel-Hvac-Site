@@ -62,7 +62,7 @@
   });
   function ready(){
     const style=document.createElement('style');
-    style.textContent='#excel-consent{position:fixed;bottom:16px;left:16px;right:16px;max-width:630px;margin:auto;z-index:99999;padding:18px;background:#18242b;color:#fff;border:1px solid #62747c;border-radius:12px;box-shadow:0 10px 30px #0007;font:15px/1.5 system-ui,sans-serif}#excel-consent p{margin:0 0 12px}#excel-consent button,.excel-settings{font:inherit;cursor:pointer;padding:9px 13px;border:1px solid #99a6aa;border-radius:6px;background:#24343e;color:#fff}#excel-consent button:first-of-type{background:#ff692c;color:#111820;font-weight:800;border-color:#ff692c}#excel-consent a{color:#fff;text-decoration:underline}#excel-consent[hidden]{display:none!important}.excel-form-link{background:#ff692c;color:#111820!important;border-radius:5px;display:inline-block;font-weight:800;padding:13px 18px;margin:12px 0;text-decoration:none!important}.excel-privacy-link{color:inherit;text-decoration:underline;display:inline-block;margin:8px}.excel-settings{margin:8px}.excel-form-link:focus-visible,#excel-consent button:focus-visible,.excel-settings:focus-visible{outline:3px solid #ffb393;outline-offset:3px}@media(max-width:540px){#excel-consent{bottom:8px;left:8px;right:8px;padding:14px}}';
+    style.textContent='#excel-consent{position:fixed;bottom:16px;left:16px;right:16px;max-width:630px;margin:auto;z-index:99999;padding:18px;background:#18242b;color:#fff;border:1px solid #62747c;border-radius:12px;box-shadow:0 10px 30px #0007;font:15px/1.5 system-ui,sans-serif}#excel-consent p{margin:0 0 12px}#excel-consent button,.excel-settings{font:inherit;cursor:pointer;padding:9px 13px;border:1px solid #99a6aa;border-radius:6px;background:#24343e;color:#fff}#excel-consent button:first-of-type{background:#ff692c;color:#111820;font-weight:800;border-color:#ff692c}#excel-consent a{color:#fff;text-decoration:underline}#excel-consent[hidden]{display:none!important}.excel-form-link{background:#ff692c;color:#111820!important;border-radius:5px;display:inline-block;font-weight:800;padding:13px 18px;margin:12px 0;text-decoration:none!important}#contact .excel-contact-replaced > :not(.excel-contact-options){display:none!important}.excel-contact-options p{margin:12px 0}.excel-text-link{display:block;color:inherit;text-decoration:underline;margin:10px 0}.excel-privacy-link{color:inherit;text-decoration:underline;display:inline-block;margin:8px}.excel-settings{margin:8px}.excel-form-link:focus-visible,#excel-consent button:focus-visible,.excel-settings:focus-visible{outline:3px solid #ffb393;outline-offset:3px}@media(max-width:540px){#excel-consent{bottom:8px;left:8px;right:8px;padding:14px}}';
     document.head.appendChild(style);
     const panel=document.createElement('section');
     panel.id='excel-consent';panel.setAttribute('role','region');panel.setAttribute('aria-label','Cookie preferences');
@@ -85,11 +85,30 @@
       if(e.target.closest&&e.target.closest('[data-excel-cookie-settings]')){panel.hidden=false;accept.focus();}
     });
     function addHomepageLinks(){
+      // Keep the existing bundled homepage intact while retiring its old SMS form.
       document.querySelectorAll('#contact').forEach(section=>{
-        const target=section.querySelector('.reach')||section;
-        if(target.querySelector('.excel-form-link')) return;
-        const link=document.createElement('a');link.className='excel-form-link';link.href='/service-request.html';link.textContent='Request service online';
-        target.appendChild(link);
+        const reach=section.querySelector('.reach');
+        const legacy=section.querySelector('.request');
+        if(!reach || !legacy) return;
+        if(!legacy.querySelector('.excel-contact-options')){
+          const card=document.createElement('div');card.className='excel-contact-options';
+          const heading=document.createElement('h3');heading.textContent='Request service online';
+          const copy=document.createElement('p');copy.textContent='Tell us what you need help with and Ashur will contact you to arrange service.';
+          const form=document.createElement('a');form.className='excel-form-link';form.href='/service-request.html';form.textContent='Start service request';
+          const text=document.createElement('a');text.className='excel-text-link';text.href='sms:+15863503638';text.textContent='Prefer texting? Text Ashur directly';
+          card.append(heading,copy,form,text);legacy.appendChild(card);
+        }
+        legacy.classList.add('excel-contact-replaced');
+      });
+      const destinations={'Request service':'','Cooler & freezer service':'?service=refrigeration','Business service':'?service=commercial','Home service':'?service=residential'};
+      document.querySelectorAll('a[href="#contact"]').forEach(link=>{
+        const label=link.textContent.trim();
+        if(Object.prototype.hasOwnProperty.call(destinations,label)) link.href='/service-request.html'+destinations[label];
+      });
+      document.querySelectorAll('a[href="/#contact"]').forEach(link=>{
+        if(link.textContent.includes('Prefer texting?')){
+          link.href='sms:+15863503638';link.textContent='Prefer texting? Text Ashur directly.';
+        }
       });
       document.querySelectorAll('footer').forEach(footer=>{
         if(footer.querySelector('[data-excel-cookie-settings]')) return;
